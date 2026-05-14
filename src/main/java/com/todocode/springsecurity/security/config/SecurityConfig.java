@@ -1,5 +1,6 @@
 package com.todocode.springsecurity.security.config;
 
+import com.todocode.springsecurity.service.UserDetailsServiceImp;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,7 +15,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.User;
 
-import org.springframework.security.core.userdetails.UserDetailsPasswordService;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.NoOpPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -36,16 +36,9 @@ public class SecurityConfig {
                  .csrf(csrf -> csrf.disable())
                  .httpBasic(Customizer.withDefaults())
                  .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                 .authorizeHttpRequests(
-                         http -> {
-                             http.requestMatchers(HttpMethod.GET, "/holanoseg").permitAll();
-                             http.requestMatchers(HttpMethod.GET, "/holaseg").hasAuthority("READ");
-                             http.anyRequest().denyAll();
-
-                         }
-                         )
                  .build();
     }
+
 
 
     @Bean
@@ -54,10 +47,12 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService ) {
+    public AuthenticationProvider authenticationProvider(UserDetailsServiceImp userDetailsService) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
-        //provider.setUserDetailsService(userDetailsService); // Configura el UserDetailsService
+
         provider.setPasswordEncoder(passwordEncoder()); // Configura el PasswordEncoder
+
+
         return provider;
     }
 
@@ -67,31 +62,5 @@ public class SecurityConfig {
 
     }
 
-    @Bean
-    public UserDetailsService userDetailsService(){
-        List <org.springframework.security.core.userdetails.UserDetails> userDetailsList = new ArrayList<>();
 
-        userDetailsList.add(User.withUsername("todocode")
-                .password("1234")
-                .roles("ADMIN")
-                .authorities("CREATE", "READ", "UPDATE", "DELETE")
-                .build()
-        );
-
-        userDetailsList.add(User.withUsername("seguidor")
-                .password("1234")
-                .roles("USER")
-                .authorities("READ", "UPDATE", "DELETE")
-                .build()
-        );
-
-        userDetailsList.add(User.withUsername("actualizador")
-                .password("1234")
-                .roles("USER")
-                .authorities("UPDATE")
-                .build()
-        );
-        return  new InMemoryUserDetailsManager(userDetailsList);
-
-    }
 }
